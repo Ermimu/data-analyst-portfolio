@@ -1,0 +1,25 @@
+// Import sales_data.csv into Power BI. In Power Query set order_date to Date type.
+// Create a Date table:  Calendar = CALENDAR(MIN(sales_data[order_date]), MAX(sales_data[order_date]))
+// Relate Calendar[Date] -> sales_data[order_date]. Mark Calendar as the Date table.
+
+Revenue = SUMX(sales_data, sales_data[quantity] * sales_data[unit_price])
+
+Cost = SUMX(sales_data, sales_data[quantity] * sales_data[unit_cost])
+
+Profit = [Revenue] - [Cost]
+
+Profit Margin % = DIVIDE([Profit], [Revenue])
+
+Orders = DISTINCTCOUNT(sales_data[order_id])
+
+Customers = DISTINCTCOUNT(sales_data[customer_id])
+
+Avg Order Value = DIVIDE([Revenue], [Orders])
+
+Revenue Last Month = CALCULATE([Revenue], DATEADD('Calendar'[Date], -1, MONTH))
+
+Revenue MoM % = DIVIDE([Revenue] - [Revenue Last Month], [Revenue Last Month])
+
+Revenue YTD = TOTALYTD([Revenue], 'Calendar'[Date])
+
+Revenue Share of Total % = DIVIDE([Revenue], CALCULATE([Revenue], ALL(sales_data)))
